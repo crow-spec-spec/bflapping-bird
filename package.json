@@ -1,0 +1,8 @@
+{
+  "name": "bflappy-bird",
+  "version": "1.0.0",
+  "description": "A premium modern Flappy Bird remake with multiple themes and synth sounds.",
+  "scripts": {
+    "dev": "npx http-server -p 3000"
+  }
+}

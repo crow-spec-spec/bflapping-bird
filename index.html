@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Bflappy Bird - A Premium Arcade Experience</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Experience a gorgeous, modern remake of the classic Flappy Bird. Features retro & cyberpunk themes, synthetic audio, power-ups, and smooth animations.">
+  <meta name="keywords" content="Flappy Bird, Bflappy Bird, Web Game, HTML5 Game, Cyberpunk, Arcade, Web Audio API">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-neon">
+  <div id="game-container" class="game-container">
+    <!-- Canvas for drawing the game -->
+    <canvas id="gameCanvas" width="480" height="640"></canvas>
+
+    <!-- Interactive Layer for UI Overlays -->
+    <div id="ui-overlay" class="ui-overlay">
+      
+      <!-- HUD / Gameplay Score UI -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="score-container">
+            <span class="score-label">SCORE</span>
+            <span id="hud-score" class="score-val">0</span>
+          </div>
+          <div class="ammo-container">
+            <span class="ammo-label">AMMO</span>
+            <div id="hud-ammo" class="ammo-val-box">
+              <!-- Dynamically rendered cells -->
+            </div>
+          </div>
+          <div class="high-score-container-hud">
+            <span class="score-label">BEST</span>
+            <span id="hud-highscore" class="score-val">0</span>
+          </div>
+        </div>
+        <!-- Power-up Bar -->
+        <div id="powerup-bar-container" class="powerup-bar-container hidden">
+          <div class="powerup-info">
+            <span id="powerup-name">SHIELD</span>
+            <span id="powerup-timer">3.0s</span>
+          </div>
+          <div class="powerup-progress-bg">
+            <div id="powerup-progress" class="powerup-progress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN MENU -->
+      <div id="main-menu" class="menu-screen active">
+        <h1 class="game-title animate-title">
+          <span class="title-b">B</span>flappy<span class="title-sub">Bird</span>
+        </h1>
+        <p class="tagline">A Premium Neon Arcade Flight</p>
+        
+        <div class="menu-content">
+          <!-- Character / Skin Selection Carousel -->
+          <div class="skin-selector">
+            <button id="prev-skin" class="nav-btn" aria-label="Previous Skin"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="skin-preview-box">
+              <div id="skin-preview-canvas-container">
+                <canvas id="skinPreviewCanvas" width="80" height="80"></canvas>
+              </div>
+              <span id="skin-name" class="skin-name">Classic Yellow</span>
+              <span id="skin-desc" class="skin-desc">The original featherweight champion.</span>
+            </div>
+            <button id="next-skin" class="nav-btn" aria-label="Next Skin"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+
+          <button id="play-btn" class="btn btn-primary animate-pulse">
+            <i class="fa-solid fa-play"></i> START FLIGHT
+          </button>
+
+          <div class="menu-row">
+            <button id="settings-btn" class="btn btn-secondary" aria-label="Settings">
+              <i class="fa-solid fa-gear"></i> Settings
+            </button>
+            <button id="leaderboard-btn" class="btn btn-secondary" aria-label="Leaderboard">
+              <i class="fa-solid fa-trophy"></i> Trophies
+            </button>
+          </div>
+        </div>
+
+        <div class="instructions">
+          <p><i class="fa-solid fa-hand-pointer"></i> Tap / <span class="key">Space</span> to flap &nbsp;|&nbsp; Press <span class="key">F</span> or <span class="key">Shift</span> to shoot</p>
+        </div>
+      </div>
+
+      <!-- SETTINGS SCREEN -->
+      <div id="settings-screen" class="menu-screen hidden">
+        <button id="settings-back-btn" class="back-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2 class="screen-title">Settings</h2>
+        
+        <div class="settings-list">
+          <div class="settings-item">
+            <span class="settings-label"><i class="fa-solid fa-music"></i> Synth Sound FX</span>
+            <label class="switch">
+              <input type="checkbox" id="sound-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-item">
+            <span class="settings-label"><i class="fa-solid fa-palette"></i> Visual Theme</span>
+            <select id="theme-selector" class="theme-select">
+              <option value="theme-neon">Cyber Neon</option>
+              <option value="theme-pastel">Pastel Dream</option>
+              <option value="theme-retro">8-Bit Retro</option>
+              <option value="theme-sunset">Vaporwave Sunset</option>
+            </select>
+          </div>
+
+          <div class="settings-item">
+            <span class="settings-label"><i class="fa-solid fa-gamepad"></i> Difficulty Mode</span>
+            <select id="difficulty-selector" class="difficulty-select">
+              <option value="easy">Easy (Wide gaps, slow)</option>
+              <option value="normal" selected>Normal (Standard)</option>
+              <option value="hard">Hard (Moving obstacles)</option>
+            </select>
+          </div>
+
+          <div class="settings-item danger-zone">
+            <button id="reset-data-btn" class="btn btn-danger">
+              <i class="fa-solid fa-trash"></i> Reset All Highscores
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD SCREEN -->
+      <div id="leaderboard-screen" class="menu-screen hidden">
+        <button id="leaderboard-back-btn" class="back-btn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2 class="screen-title"><i class="fa-solid fa-trophy highlight"></i> Hall of Fame</h2>
+        
+        <div class="leaderboard-container">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Mode</th>
+                <th>Score</th>
+                <th>Medal</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+          <div id="no-scores" class="no-scores hidden">
+            <p>No high scores yet. Fly high and claim your first trophy!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER SCREEN -->
+      <div id="game-over-screen" class="menu-screen hidden">
+        <h2 class="game-over-title animate-shake">CRASHED!</h2>
+        
+        <div class="results-board">
+          <div class="medal-showcase">
+            <span class="board-label">MEDAL</span>
+            <div class="medal-slot">
+              <div id="medal-container" class="no-medal"></div>
+            </div>
+            <span id="medal-name" class="medal-name">None</span>
+          </div>
+
+          <div class="scores-showcase">
+            <div class="stat-row">
+              <span class="stat-label">SCORE</span>
+              <span id="final-score" class="stat-val highlight">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">BEST SCORE</span>
+              <span id="final-highscore" class="stat-val">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">DIFFICULTY</span>
+              <span id="final-difficulty" class="stat-val">Normal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-over-buttons">
+          <button id="restart-btn" class="btn btn-primary animate-pulse">
+            <i class="fa-solid fa-rotate-left"></i> FLY AGAIN
+          </button>
+          <button id="menu-btn" class="btn btn-secondary">
+            <i class="fa-solid fa-house"></i> MAIN MENU
+          </button>
+        </div>
+      </div>
+
+      <!-- TAP TO JUMP OVERLAY (DURING START OF ROUND) -->
+      <div id="ready-overlay" class="menu-screen hidden">
+        <div class="ready-content">
+          <h2 class="ready-title">READY?</h2>
+          <div class="ready-icon animate-bounce">
+            <i class="fa-solid fa-crosshairs"></i>
+          </div>
+          <p class="ready-text">Tap/Space to start flight. Shoot obstacles with <span class="key">F</span>!</p>
+        </div>
+      </div>
+
+      <!-- Virtual shoot button for touch controls, hidden by default on desktop -->
+      <button id="shoot-btn" class="shoot-btn hidden-btn" aria-label="Shoot Laser">
+        <i class="fa-solid fa-crosshairs"></i>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

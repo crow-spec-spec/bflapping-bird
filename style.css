@@ -1,0 +1,1212 @@
+/* ==========================================================================
+   Bflappy Bird - Main Stylesheet (Vanilla CSS)
+   ========================================================================== */
+
+/* Design System & Themes */
+:root {
+  /* Common variables */
+  --font-display: 'Outfit', sans-serif;
+  --font-retro: 'Press Start 2P', monospace;
+  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --border-radius-premium: 16px;
+  --border-radius-pill: 30px;
+}
+
+/* 1. Cyber Neon Theme */
+body.theme-neon {
+  --bg-app: #030008;
+  --color-primary: #00f0ff;
+  --color-secondary: #ff007f;
+  --color-accent: #39ff14;
+  --text-main: #f0f3f8;
+  --text-muted: #8b9bb4;
+  --glass-bg: rgba(13, 8, 24, 0.7);
+  --glass-border: rgba(0, 240, 255, 0.2);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 240, 255, 0.15);
+  --button-glow: 0 0 15px rgba(0, 240, 255, 0.5);
+  --font-family-game: var(--font-display);
+}
+
+/* 2. Pastel Dream Theme */
+body.theme-pastel {
+  --bg-app: #f4effa;
+  --color-primary: #b39ddb;
+  --color-secondary: #ffab91;
+  --color-accent: #81c784;
+  --text-main: #4a3b5c;
+  --text-muted: #8c7b9c;
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(179, 157, 219, 0.3);
+  --glass-shadow: 0 8px 32px 0 rgba(179, 157, 219, 0.1);
+  --button-glow: 0 4px 10px rgba(179, 157, 219, 0.3);
+  --font-family-game: var(--font-display);
+}
+
+/* 3. Vaporwave Sunset Theme */
+body.theme-sunset {
+  --bg-app: #1a0826;
+  --color-primary: #ff71ce;
+  --color-secondary: #01cdfe;
+  --color-accent: #fffb96;
+  --text-main: #ffffff;
+  --text-muted: #b576f6;
+  --glass-bg: rgba(30, 9, 48, 0.75);
+  --glass-border: rgba(255, 113, 206, 0.25);
+  --glass-shadow: 0 8px 32px 0 rgba(255, 113, 206, 0.2);
+  --button-glow: 0 0 15px rgba(255, 113, 206, 0.6);
+  --font-family-game: var(--font-display);
+}
+
+/* 4. 8-Bit Retro Theme */
+body.theme-retro {
+  --bg-app: #202020;
+  --color-primary: #f8b800;
+  --color-secondary: #e45c10;
+  --color-accent: #00a800;
+  --text-main: #ffffff;
+  --text-muted: #a4a4a4;
+  --glass-bg: rgba(0, 0, 0, 0.85);
+  --glass-border: #ffffff;
+  --glass-shadow: none;
+  --button-glow: none;
+  --font-family-game: var(--font-retro);
+  --border-radius-premium: 0px;
+  --border-radius-pill: 0px;
+}
+
+/* Base resets & document styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-family-game);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  transition: background-color 0.5s ease;
+}
+
+/* Game Outer Wrapper */
+.game-container {
+  position: relative;
+  width: 480px;
+  height: 640px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border-radius: var(--border-radius-premium);
+  overflow: hidden;
+  background-color: #000;
+  aspect-ratio: 3 / 4;
+}
+
+/* Border styling for Retro theme */
+body.theme-retro .game-container {
+  border: 6px solid #ffffff;
+}
+
+/* Canvas styling */
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+/* UI Overlays Layer */
+.ui-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Let canvas get clicks by default */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Screen Base Class */
+.menu-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 30px;
+  box-sizing: border-box;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius-premium);
+  pointer-events: auto; /* Re-enable clicks for menus */
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  opacity: 1;
+  z-index: 10;
+}
+
+/* For retro theme, disable glass blur effects */
+body.theme-retro .menu-screen {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 4px double #ffffff;
+}
+
+.menu-screen.hidden {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* BACK BUTTON */
+.back-btn {
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 8px;
+  transition: var(--transition-smooth);
+}
+
+.back-btn:hover {
+  color: var(--color-primary);
+  transform: translateX(-4px);
+}
+
+/* ==========================================================================
+   1. MAIN MENU SCREEN
+   ========================================================================== */
+.game-title {
+  font-size: 3rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -1px;
+  margin-top: 20px;
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+/* Custom lettering styles */
+body.theme-retro .game-title {
+  font-size: 1.8rem;
+  letter-spacing: 0;
+}
+
+.title-b {
+  color: var(--color-primary);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.title-sub {
+  color: var(--color-secondary);
+  text-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+}
+
+.tagline {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: -10px;
+}
+
+body.theme-retro .tagline {
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+}
+
+.menu-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin: auto 0;
+}
+
+/* Skin Selector Carousel */
+.skin-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  padding: 15px;
+  border-radius: var(--border-radius-premium);
+  margin-bottom: 10px;
+}
+
+body.theme-retro .skin-selector {
+  border: 2px solid #fff;
+  background: #000;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 10px;
+  transition: var(--transition-smooth);
+}
+
+.nav-btn:hover {
+  color: var(--color-primary);
+  transform: scale(1.2);
+}
+
+.skin-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 180px;
+}
+
+#skin-preview-canvas-container {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.skin-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+body.theme-retro .skin-name {
+  font-size: 0.65rem;
+}
+
+.skin-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+body.theme-retro .skin-desc {
+  display: none; /* Hide description for cleaner retro look */
+}
+
+/* BUTTONS */
+.btn {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 14px 28px;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+body.theme-retro .btn {
+  font-size: 0.7rem;
+  padding: 12px;
+  border: 3px solid #fff;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  color: #fff;
+  border-radius: var(--border-radius-pill);
+  box-shadow: var(--button-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.menu-row {
+  display: flex;
+  width: 100%;
+  gap: 15px;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  border-radius: var(--border-radius-premium);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--color-primary);
+}
+
+.btn-danger {
+  background: #ff3b30;
+  color: #fff;
+  border-radius: var(--border-radius-premium);
+}
+
+.btn-danger:hover {
+  background: #e0241b;
+}
+
+.instructions {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+body.theme-retro .instructions {
+  font-size: 0.55rem;
+  line-height: 1.6;
+}
+
+.instructions .key {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  color: var(--color-primary);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+body.theme-retro .instructions .key {
+  background: #fff;
+  color: #000;
+  border: none;
+  border-radius: 0;
+  padding: 1px 4px;
+}
+
+/* ==========================================================================
+   2. HUD (HEADS-UP DISPLAY)
+   ========================================================================== */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.3s ease;
+}
+
+.hud.hidden {
+  opacity: 0;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.score-container, .high-score-container-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 8px 16px;
+  border-radius: var(--border-radius-premium);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(5px);
+}
+
+body.theme-retro .score-container,
+body.theme-retro .high-score-container-hud {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  padding: 6px 12px;
+}
+
+.high-score-container-hud {
+  align-items: flex-end;
+}
+
+.score-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+body.theme-retro .score-label {
+  font-size: 0.5rem;
+}
+
+.score-val {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+body.theme-retro .score-val {
+  font-size: 1rem;
+}
+
+/* Powerup indicator bar */
+.powerup-bar-container {
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--glass-border);
+  padding: 10px;
+  border-radius: 8px;
+  width: 150px;
+  align-self: flex-start;
+}
+
+body.theme-retro .powerup-bar-container {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+}
+
+.powerup-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+body.theme-retro .powerup-info {
+  font-size: 0.45rem;
+}
+
+.powerup-progress-bg {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+body.theme-retro .powerup-progress-bg {
+  border-radius: 0;
+  height: 4px;
+}
+
+.powerup-progress {
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.1s linear;
+}
+
+/* ==========================================================================
+   3. SETTINGS SCREEN
+   ========================================================================== */
+.screen-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-main);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  text-align: center;
+  width: 100%;
+}
+
+body.theme-retro .screen-title {
+  font-size: 1.2rem;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  margin: auto 0;
+}
+
+.settings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  padding: 16px;
+  border-radius: var(--border-radius-premium);
+}
+
+body.theme-retro .settings-item {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  padding: 12px;
+}
+
+.settings-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.theme-retro .settings-label {
+  font-size: 0.55rem;
+}
+
+.settings-label i {
+  color: var(--color-primary);
+}
+
+/* Select styling */
+.theme-select, .difficulty-select {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+}
+
+body.theme-retro .theme-select,
+body.theme-retro .difficulty-select {
+  border: 2px solid #fff;
+  border-radius: 0;
+  font-size: 0.5rem;
+  background: #000;
+}
+
+/* Custom switch slider */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+body.theme-retro .switch {
+  width: 40px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: .3s;
+  border-radius: 34px;
+  border: 1px solid var(--glass-border);
+}
+
+body.theme-retro .slider {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background-color: #000;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+body.theme-retro .slider:before {
+  border-radius: 0;
+  height: 10px;
+  width: 10px;
+  left: 3px;
+  bottom: 3px;
+}
+
+input:checked + .slider {
+  background-color: var(--color-primary);
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+body.theme-retro input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+.danger-zone {
+  border-color: rgba(255, 59, 48, 0.4);
+  background: rgba(255, 59, 48, 0.05);
+}
+
+/* ==========================================================================
+   4. LEADERBOARD SCREEN
+   ========================================================================== */
+.leaderboard-container {
+  width: 100%;
+  max-height: 380px;
+  overflow-y: auto;
+  margin: auto 0;
+  padding-right: 5px;
+}
+
+/* Custom scrollbar */
+.leaderboard-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.leaderboard-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.leaderboard-container::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: 3px;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.leaderboard-table th, .leaderboard-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+body.theme-retro .leaderboard-table th,
+body.theme-retro .leaderboard-table td {
+  border-bottom: 2px solid #fff;
+  font-size: 0.55rem;
+  padding: 10px 4px;
+}
+
+.leaderboard-table th {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+body.theme-retro .leaderboard-table th {
+  font-size: 0.5rem;
+}
+
+.leaderboard-table tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.rank-gold {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.rank-silver {
+  color: #c0c0c0;
+  font-weight: bold;
+}
+
+.rank-bronze {
+  color: #cd7f32;
+  font-weight: bold;
+}
+
+.no-scores {
+  text-align: center;
+  padding: 40px 10px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+body.theme-retro .no-scores {
+  font-size: 0.5rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   5. READY / INTRO OVERLAY
+   ========================================================================== */
+#ready-overlay {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border: none;
+  justify-content: center;
+}
+
+.ready-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+}
+
+.ready-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+body.theme-retro .ready-title {
+  font-size: 1.4rem;
+}
+
+.ready-icon {
+  font-size: 3rem;
+  color: var(--color-primary);
+  text-shadow: var(--button-glow);
+}
+
+.ready-text {
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+body.theme-retro .ready-text {
+  font-size: 0.55rem;
+}
+
+/* ==========================================================================
+   6. GAME OVER SCREEN
+   ========================================================================== */
+.game-over-title {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--color-secondary);
+  text-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+  margin-top: 10px;
+  text-transform: uppercase;
+}
+
+body.theme-retro .game-over-title {
+  font-size: 1.5rem;
+  text-shadow: none;
+}
+
+.results-board {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius-premium);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: auto 0;
+}
+
+body.theme-retro .results-board {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  flex-direction: column-reverse;
+  gap: 20px;
+}
+
+.medal-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.board-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+body.theme-retro .board-label {
+  font-size: 0.45rem;
+}
+
+.medal-slot {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Medal rendering inside slot */
+.medal-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  position: relative;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+body.theme-retro .medal-icon {
+  border-radius: 0;
+  border: 2px solid #fff;
+  width: 40px;
+  height: 40px;
+  font-size: 0.7rem;
+}
+
+.medal-bronze {
+  background: linear-gradient(135deg, #a75d2f, #dca07c);
+  border: 2px solid #6b3513;
+}
+.medal-silver {
+  background: linear-gradient(135deg, #9e9e9e, #e0e0e0);
+  border: 2px solid #616161;
+}
+.medal-gold {
+  background: linear-gradient(135deg, #d4af37, #fff7c0);
+  border: 2px solid #8e720a;
+}
+.medal-platinum {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  border: 2px solid #006097;
+}
+
+.no-medal {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px dashed rgba(255, 255, 255, 0.15);
+}
+
+body.theme-retro .no-medal {
+  border-radius: 0;
+  border: 2px dashed #fff;
+  width: 40px;
+  height: 40px;
+}
+
+.medal-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+body.theme-retro .medal-name {
+  font-size: 0.5rem;
+}
+
+.scores-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex: 1.5;
+  width: 100%;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+body.theme-retro .stat-label {
+  font-size: 0.45rem;
+}
+
+.stat-val {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+body.theme-retro .stat-val {
+  font-size: 0.7rem;
+}
+
+.stat-val.highlight {
+  color: var(--color-primary);
+}
+
+.game-over-buttons {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   7. ANIMATIONS & KEYFRAMES
+   ========================================================================== */
+
+/* Bounce Animation */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-bounce {
+  animation: bounce 1.5s infinite ease-in-out;
+}
+
+/* Title Gentle Float */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+}
+.animate-title {
+  animation: float 3s infinite ease-in-out;
+}
+
+/* Pulse animation for primary button */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(0, 240, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0);
+  }
+}
+body.theme-neon .animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse-sunset {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 113, 206, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(255, 113, 206, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 113, 206, 0);
+  }
+}
+body.theme-sunset .animate-pulse {
+  animation: pulse-sunset 2s infinite;
+}
+
+/* Shake animation for Game Over */
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+.animate-shake {
+  animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Screen Shake effect on container */
+.screen-shake {
+  animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Global utility classes */
+.hidden {
+  display: none !important;
+}
+
+.highlight {
+  color: var(--color-primary) !important;
+}
+
+/* ==========================================================================
+   8. RESPONSIVENESS AND SCALING
+   ========================================================================== */
+@media (max-height: 700px), (max-width: 500px) {
+  .game-container {
+    width: 100vw;
+    height: 100vh;
+    max-width: 480px;
+    max-height: 640px;
+    border-radius: 0;
+  }
+  
+  body.theme-retro .game-container {
+    border: none;
+  }
+  
+  .menu-screen {
+    border-radius: 0;
+  }
+}
+
+/* Ammo Counter HUD Styles */
+.ammo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 8px 14px;
+  border-radius: var(--border-radius-premium);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(5px);
+}
+
+body.theme-retro .ammo-container {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  padding: 6px 12px;
+}
+
+.ammo-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+body.theme-retro .ammo-label {
+  font-size: 0.5rem;
+}
+
+.ammo-val-box {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.ammo-charge {
+  width: 6px;
+  height: 14px;
+  background: #39ff14;
+  border-radius: 1.5px;
+  box-shadow: 0 0 6px #39ff14;
+  transition: var(--transition-smooth);
+}
+
+.ammo-charge.empty {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+body.theme-retro .ammo-charge {
+  width: 5px;
+  height: 10px;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+}
+
+body.theme-retro .ammo-charge.empty {
+  background: #000;
+  border: 1px solid #fff;
+}
+
+/* Virtual Shoot Button (Touch screens) */
+.shoot-btn {
+  position: absolute;
+  bottom: 40px;
+  right: 40px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(255, 0, 127, 0.15);
+  border: 2px solid var(--color-secondary);
+  color: #fff;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 8;
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.25);
+  transition: transform 0.05s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shoot-btn:active {
+  transform: scale(0.9);
+  background: rgba(255, 0, 127, 0.45);
+  box-shadow: 0 0 18px var(--color-secondary);
+}
+
+.shoot-btn.hidden-btn {
+  display: none !important;
+}
+
+body.theme-retro .shoot-btn {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #000;
+  width: 55px;
+  height: 55px;
+  font-size: 1.1rem;
+  box-shadow: none;
+  bottom: 30px;
+  right: 30px;
+}
+
+body.theme-retro .shoot-btn:active {
+  background: #fff;
+  color: #000;
+  transform: none;
+}
+
